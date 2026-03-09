@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(SCHOOL)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school School?
+
+  @@map("users")
+}
+
+model Branch {
+  id          String   @id @default(uuid())
+  name        String
+  location    String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  schools School[]
+
+  @@map("branches")
+}
+
+model School {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  address   String?
+  userId    String   @unique
+  branchId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch    Branch     @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  documents Document[]
+
+  @@map("schools")
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  name       String
+  s3Url      String
+  s3Key      String
+  size       Int
+  mimeType   String
+  schoolId   String
+  uploadedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@map("documents")
+}
+
+enum Role {
+  ADMIN
+  SCHOOL
+}
